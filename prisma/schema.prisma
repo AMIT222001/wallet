@@ -1,15 +1,41 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String
+  wallets   Wallet[]  // One user can have multiple wallets
+  transactions Transaction[] // Optional: all transactions of the user
+  createdAt DateTime  @default(now())
+}
+
+model Wallet {
+  id          Int           @id @default(autoincrement())
+  address     String        @unique
+  privateKey  String
+  user        User          @relation(fields: [userId], references: [id])
+  userId      Int
+  transactions Transaction[] // Transactions sent from this wallet
+  createdAt   DateTime       @default(now())
+}
+
+model Transaction {
+  id            Int      @id @default(autoincrement())
+  fromWallet    Wallet   @relation(fields: [fromWalletId], references: [id])
+  fromWalletId  Int
+  user          User?    @relation(fields: [userId], references: [id]) // optional direct link
+  userId        Int?
+  toAddress     String
+  amount        Float
+  txHash        String   @unique
+  status        String   // "pending", "confirmed", "failed"
+  gasUsed       Int?
+  createdAt     DateTime @default(now())
 }
