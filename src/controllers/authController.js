@@ -1,4 +1,5 @@
 import authService from "../services/authService.js";
+import {z} from "zod";
 
 export async function signup(req, res) {
   try {
