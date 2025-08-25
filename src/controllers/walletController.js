@@ -1,5 +1,6 @@
 
 import { createWalletService } from "../services/walletService.js";
+import { showWalletsService,getWalletBalanceService } from "../services/walletService.js";
 export async function createWallet(req, res, next) { 
    try {
     const userId = req.user.id; // assuming authMiddleware sets req.user
@@ -17,4 +18,39 @@ export async function createWallet(req, res, next) {
     });
   }
  }
-export async function getBalance(req, res, next) {  }
+ // src/controllers/walletController.js
+
+
+export async function showWallets(req, res, next) {
+  try {
+    const userId = req.user.id; // set by authMiddleware
+    const wallets = await showWalletsService(userId);
+
+    return res.status(200).json({
+      success: true,
+      wallets
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message
+    });
+  }
+}
+
+export async function getBalance(req, res, next) { 
+    try {
+    const userId = req.user.id; // set by authMiddleware
+    const {address} = req.params
+const wallet=getWalletBalanceService(userId,address);
+    return res.status(200).json({
+      success: true,
+      wallet
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message
+    });
+  }
+ }
