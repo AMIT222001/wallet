@@ -42,10 +42,11 @@ export async function getBalance(req, res, next) {
     try {
     const userId = req.user.id; // set by authMiddleware
     const {address} = req.params
-const wallet=getWalletBalanceService(userId,address);
+const balance=await getWalletBalanceService(userId,address);
+console.log(balance);
     return res.status(200).json({
       success: true,
-      wallet
+      balance:balance
     });
   } catch (err) {
     return res.status(500).json({

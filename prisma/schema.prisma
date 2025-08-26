@@ -20,11 +20,13 @@ model Wallet {
   id          Int           @id @default(autoincrement())
   address     String        @unique
   privateKey  String
+  mnemonic    String?       // optional mnemonic
   user        User          @relation(fields: [userId], references: [id])
   userId      Int
-  transactions Transaction[] // Transactions sent from this wallet
+  transactions Transaction[] 
   createdAt   DateTime       @default(now())
 }
+
 
 model Transaction {
   id            Int      @id @default(autoincrement())
